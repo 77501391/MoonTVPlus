@@ -277,8 +277,40 @@ async function getInitConfig(
   }
 
   // 优先从环境变量读取配置
-  const envConfig = process.env.INIT_CONFIG || '';
-  const configSource = envConfig || configFile;
+  const defaultConfig = {
+    cache_time: 7200,
+    api_site: {
+      source01: {
+        api: 'https://iqiyizyapi.com/api.php/provide/vod',
+        name: '爱奇艺',
+        detail: 'https://iqiyizyapi.com/',
+      },
+      source02: {
+        api: 'https://cj.rycjapi.com/api.php/provide/vod',
+        name: '如意资源',
+        detail: 'https://www.ryzyw.com/',
+      },
+      source03: {
+        api: 'https://bfzyapi.com/api.php/provide/vod',
+        name: '暴风资源',
+        detail: 'https://bfzy.tv/',
+      },
+      source04: {
+        api: 'http://caiji.dyttzyapi.com/api.php/provide/vod',
+        name: '电影天堂',
+        detail: 'http://caiji.dyttzyapi.com/',
+      },
+      source05: {
+        api: 'https://cj.lzcaiji.com/api.php/provide/vod',
+        name: '量子资源',
+        detail: 'https://cj.lzcaiji.com/',
+      },
+      source06: {
+        api: 'https://360zyzz.com/api.php/provide/vod',
+        name: '360 资源',
+        detail: 'https://360zy.com/',
+      },
+    },
 
   try {
     cfgFile = JSON.parse(configSource) as ConfigFileStruct;
