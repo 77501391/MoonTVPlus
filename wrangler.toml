@@ -1,40 +1,36 @@
-{
-  "name": "moontv-plus",
-  "main": ".open-next/worker.js",
-  "compatibility_date": "2024-09-23",
-  "compatibility_flags": ["nodejs_compat"],
+name = "moontv-plus"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+main = "./cloudflare-worker.ts"
+minify = true
 
-  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+# 静态资源配置
+# Cloudflare Workers Assets 用于服务静态文件
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
 
-  "observability": {
-    "enabled": true,
-    "logs": { "enabled": true, "invocation_logs": true, "head_sampling_rate": 1 }
-  },
+# D1 数据库绑定
+[[d1_databases]]
+binding = "DB"
+database_name = "moontvplus"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
 
-  "vars": {
-    "BUILD_TARGET": "cloudflare",
-    "CRON_WAIT_FOR_COMPLETION": "true",
-    "NEXT_PUBLIC_STORAGE_TYPE": "D1",
-    "NODE_ENV": "production",
-    "USERNAME": "admin",
-    "PASSWORD": "778899"
-  },
+# 观影室的 Durable Object。
+# 单个 hub DO 装下所有房间：客户端是先建连、后 emit room:create/join，
+# 建连那一刻拿不到 roomId，所以没法按房间做 idFromName 路由。
+[[durable_objects.bindings]]
+name = "WATCH_ROOM"
+class_name = "WatchRoomHub"
 
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "moon",
-      "database_id": "b3293bfd-82fa-49ef-9931-a5567288b757"
-    }
-  ],
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["WatchRoomHub"]
 
-  "durable_objects": {
-    "bindings": [{ "name": "WATCH_ROOM", "class_name": "WatchRoomHub" }]
-  },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["WatchRoomHub"] }],
-
-  "triggers": { "crons": ["0 1 * * *"] }
-}
+# 定时任务（对齐 vercel.json 的 "0 1 * * *"）。
+# 触发器要想生效，入口必须导出 scheduled —— 见 cloudflare-worker.ts。
+[triggers]
+crons = ["0 1 * * *"]
 
 
 # 注意：[vars] 必须留在文件最后。
